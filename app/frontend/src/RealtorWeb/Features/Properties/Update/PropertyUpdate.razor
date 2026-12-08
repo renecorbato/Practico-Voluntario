@@ -1,0 +1,132 @@
+@page "/properties/{Id}/edit"
+@rendermode InteractiveServer
+@using Lucide.Blazor.Components
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>Editar inmueble</PageTitle>
+
+@if (State is PropertyUpdateLoadState.Loading)
+{
+    <section class="loading-state property-update-state" aria-live="polite">
+        <strong>Cargando inmueble</strong>
+        <p>Recuperando los datos actuales.</p>
+    </section>
+}
+else if (State is PropertyUpdateLoadState.InvalidId)
+{
+    <section class="error-state property-update-state" role="alert">
+        <strong>Identificador inválido</strong>
+        <p>El inmueble solicitado no tiene un identificador válido.</p>
+        <NavLink class="btn btn-secondary" href="/">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver
+        </NavLink>
+    </section>
+}
+else if (State is PropertyUpdateLoadState.NotFound)
+{
+    <section class="error-state property-update-state" role="alert">
+        <strong>Inmueble no encontrado</strong>
+        <p>No existe un inmueble con el identificador solicitado.</p>
+        <NavLink class="btn btn-secondary" href="/">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver
+        </NavLink>
+    </section>
+}
+else if (State is PropertyUpdateLoadState.Error)
+{
+    <section class="error-state property-update-state" role="alert">
+        <strong>No fue posible cargar el inmueble</strong>
+        <p>Intenta nuevamente más tarde.</p>
+        <NavLink class="btn btn-secondary" href="/">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver
+        </NavLink>
+    </section>
+}
+else if (State is PropertyUpdateLoadState.Ready)
+{
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Editar inmueble</h1>
+            <p class="page-subtitle">Actualiza la información del inmueble existente.</p>
+        </div>
+        <NavLink class="btn btn-secondary" href="@($"/properties/{Id}")">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver al detalle
+        </NavLink>
+    </header>
+
+    <section class="card property-update-card">
+        <EditForm EditContext="EditContext" OnSubmit="HandleSubmitAsync">
+            <DataAnnotationsValidator />
+            <div class="card-body property-update-form">
+                @if (ServerError is not null)
+                {
+                    <div class="property-update-error-panel" role="alert">@ServerError</div>
+                }
+
+                <div class="property-update-grid">
+                    <div class="property-update-field">
+                        <label class="property-update-label" for="update-title">Título</label>
+                        <InputText id="update-title" class="form-control" @bind-Value="Model.Title" disabled="@IsSubmitting" />
+                        <ValidationMessage For="@(() => Model.Title)" />
+                    </div>
+                    <div class="property-update-field">
+                        <label class="property-update-label" for="update-address">Dirección</label>
+                        <InputText id="update-address" class="form-control" @bind-Value="Model.Address" disabled="@IsSubmitting" />
+                        <ValidationMessage For="@(() => Model.Address)" />
+                    </div>
+                    <div class="property-update-field property-update-field-wide">
+                        <label class="property-update-label" for="update-description">Descripción</label>
+                        <InputTextArea id="update-description" class="form-control property-update-textarea" @bind-Value="Model.Description" disabled="@IsSubmitting" />
+                        <ValidationMessage For="@(() => Model.Description)" />
+                    </div>
+                    <div class="property-update-field">
+                        <label class="property-update-label" for="update-price">Precio</label>
+                        <InputNumber id="update-price" class="form-control" @bind-Value="Model.Price" disabled="@IsSubmitting" />
+                        <ValidationMessage For="@(() => Model.Price)" />
+                    </div>
+                    <div class="property-update-field">
+                        <label class="property-update-label" for="update-status">Estado</label>
+                        <InputSelect id="update-status" class="form-control" @bind-Value="Model.Status" disabled="@IsSubmitting">
+                            <option value="">Selecciona un estado</option>
+                            <option value="Available">Available</option>
+                            <option value="Rented">Rented</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </InputSelect>
+                        <ValidationMessage For="@(() => Model.Status)" />
+                    </div>
+                    <div class="property-update-field property-update-field-wide">
+                        <label class="property-update-label" for="update-image">Imagen (opcional)</label>
+                        <InputFile id="update-image" class="form-control" accept=".png,.jpg,.jpeg,image/png,image/jpeg" OnChange="OnImageChanged" disabled="@IsSubmitting" />
+                        @if (Detail?.ImageUrl is not null)
+                        {
+                            <span class="property-update-image-note">Si no seleccionas una imagen nueva, se conservará la actual.</span>
+                        }
+                        @if (ImageError is not null)
+                        {
+                            <span class="validation-message" role="alert">@ImageError</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="property-update-actions">
+                    <NavLink class="btn btn-secondary" href="@($"/properties/{Id}")">Cancelar</NavLink>
+                    <button class="btn btn-primary" type="submit" disabled="@IsSubmitting">
+                        @if (IsSubmitting)
+                        {
+                            <span>Guardando...</span>
+                        }
+                        else
+                        {
+                            <Icon Name="save" Css="icon icon-sm" />
+                            <span>Guardar cambios</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+}

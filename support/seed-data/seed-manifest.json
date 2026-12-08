@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "statusesFile": "properties-statuses.json",
+  "propertiesFile": "properties.json",
+  "imagesSourceDirectory": "images/properties",
+  "imagesTargetDirectory": "wwwroot/assets/properties",
+  "publicImageBasePath": "/assets/properties/"
+}

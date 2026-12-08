@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Realtor API - Consulta de propiedad por identificador
+  version: 1.0.0
+  description: Contrato público para consultar una propiedad por su identificador.
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/properties/{id}:
+    get:
+      operationId: getPropertyById
+      summary: Obtiene una propiedad por id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador Guid de la propiedad.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Propiedad encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyResponse'
+        '400':
+          description: Identificador inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Propiedad no encontrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Error interno de consulta.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    PropertyResponse:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - address
+        - price
+        - status
+        - bedroomCount
+        - bathroomCount
+        - areaSquareMeters
+        - imageUrl
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        address:
+          type: string
+        price:
+          type: number
+          format: double
+        status:
+          type: string
+          enum:
+            - Available
+            - Rented
+            - Maintenance
+        bedroomCount:
+          type: integer
+          format: int32
+        bathroomCount:
+          type: integer
+        areaSquareMeters:
+          type: number
+          format: double
+        imageUrl:
+          type: string
+          format: uri
+          nullable: true
+          example: http://localhost:5000/assets/properties/property.png
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string

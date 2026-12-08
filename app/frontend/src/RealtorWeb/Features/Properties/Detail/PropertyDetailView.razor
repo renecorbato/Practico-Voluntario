@@ -1,0 +1,116 @@
+@using System.Globalization
+@using Lucide.Blazor.Components
+@using Microsoft.AspNetCore.Components.Routing
+@using RealtorWeb.Features.Properties.Delete
+
+@if (State is PropertyDetailState.Loading)
+{
+    <section class="loading-state property-detail-state" aria-live="polite">
+        <strong>Cargando propiedad</strong>
+        <p>Recuperando el detalle solicitado.</p>
+    </section>
+}
+else if (State is PropertyDetailState.NotFound)
+{
+    <section class="error-state property-detail-state" role="alert">
+        <strong>Propiedad no encontrada</strong>
+        <p>No existe una propiedad con el identificador solicitado.</p>
+        <NavLink class="btn btn-secondary" href="/">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver
+        </NavLink>
+    </section>
+}
+else if (State is PropertyDetailState.Error)
+{
+    <section class="error-state property-detail-state" role="alert">
+        <strong>No fue posible cargar la propiedad</strong>
+        <p>Verifica el identificador o intenta nuevamente. Si el problema continúa, consulta más tarde.</p>
+        <NavLink class="btn btn-secondary" href="/">
+            <Icon Name="arrow-left" Css="icon icon-sm" />
+            Volver
+        </NavLink>
+    </section>
+}
+else if (State is PropertyDetailState.Loaded && Response is not null)
+{
+    @if (Updated)
+    {
+        <div class="success-state property-detail-update-success" role="status">
+            <Icon Name="circle-check" Css="icon icon-sm" />
+            <span>El inmueble se actualizó correctamente.</span>
+        </div>
+    }
+
+    <header class="page-header property-detail-header">
+        <div>
+            <h1 class="page-title">@Response.Title</h1>
+            <p class="page-subtitle">@Response.Address</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn btn-danger" @onclick="OpenDelete">
+                <Icon Name="trash-2" Css="icon icon-sm" />
+                Eliminar
+            </button>
+            <NavLink class="btn btn-secondary" href="/">
+                <Icon Name="arrow-left" Css="icon icon-sm" />
+                Volver
+            </NavLink>
+        </div>
+    </header>
+
+    <article class="card property-detail-card">
+        <div class="property-detail-media">
+            @if (!ImageUnavailable)
+            {
+                <img src="@Response.ImageUrl"
+                     alt="@Response.Title"
+                     class="property-detail-image"
+                     @onerror="HandleImageError" />
+            }
+            else
+            {
+                <div class="property-detail-image-placeholder" role="img" aria-label="Imagen no disponible">
+                    <Icon Name="image" Css="icon icon-lg" />
+                    <span>Imagen no disponible</span>
+                </div>
+            }
+        </div>
+
+        <div class="card-body property-detail-body">
+            <div class="property-detail-summary">
+                <span class="badge">@Response.Status</span>
+                <strong class="property-detail-price">@Response.Price.ToString("C0", CultureInfo.CurrentCulture)</strong>
+            </div>
+
+            <p class="property-detail-description">@Response.Description</p>
+
+            <dl class="property-detail-metrics">
+                <div>
+                    <dt>Dirección</dt>
+                    <dd>@Response.Address</dd>
+                </div>
+                <div>
+                    <dt>Dormitorios</dt>
+                    <dd>@Response.BedroomCount</dd>
+                </div>
+                <div>
+                    <dt>Baños</dt>
+                    <dd>@Response.BathroomCount</dd>
+                </div>
+                <div>
+                    <dt>Metros cuadrados</dt>
+                    <dd>@Response.AreaSquareMeters.ToString("0.#", CultureInfo.CurrentCulture) m²</dd>
+                </div>
+            </dl>
+        </div>
+    </article>
+
+    <PropertyDeleteConfirmation
+        Open="@deleteConfirmationOpen"
+        PropertyName="@Response.Title"
+        InProgress="@deleteInProgress"
+        ErrorMessage="@deleteErrorMessage"
+        OnConfirm="ConfirmDeleteAsync"
+        OnCancel="CancelDelete" />
+}

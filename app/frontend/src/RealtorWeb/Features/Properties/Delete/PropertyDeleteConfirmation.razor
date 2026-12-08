@@ -1,0 +1,60 @@
+@using Lucide.Blazor.Components
+
+@if (Open)
+{
+    <dialog class="property-delete-dialog" open aria-labelledby="property-delete-title">
+        <div class="property-delete-dialog-content">
+            <div class="property-delete-dialog-icon" aria-hidden="true">
+                <Icon Name="trash-2" Css="icon icon-lg" />
+            </div>
+            <h2 id="property-delete-title">Eliminar inmueble</h2>
+            <p>¿Confirmas la eliminación de <strong>@PropertyName</strong>?</p>
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <p class="property-delete-error" role="alert">@ErrorMessage</p>
+            }
+
+            <div class="property-delete-actions">
+                <button type="button" class="btn btn-secondary" disabled="@InProgress" @onclick="CancelAsync">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" disabled="@InProgress" @onclick="ConfirmAsync">
+                    @if (InProgress)
+                    {
+                        <span>Eliminando...</span>
+                    }
+                    else
+                    {
+                        <Icon Name="trash-2" Css="icon icon-sm" />
+                        <span>Confirmar</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </dialog>
+}
+
+@code {
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public string PropertyName { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool InProgress { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private Task ConfirmAsync() => OnConfirm.InvokeAsync();
+
+    private Task CancelAsync() => InProgress ? Task.CompletedTask : OnCancel.InvokeAsync();
+}

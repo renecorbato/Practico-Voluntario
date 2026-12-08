@@ -1,0 +1,61 @@
+@using System.Globalization
+@using Lucide.Blazor.Components
+@using Microsoft.AspNetCore.Components.Routing
+
+<article class="card property-card">
+    @if (Property.ImageUrl is not null)
+    {
+        <div class="property-card-media">
+            <img src="@Property.ImageUrl" alt="@Property.Title" class="property-card-image" />
+        </div>
+    }
+
+    <div class="card-body property-card-body">
+        <div class="property-card-topline">
+            <h2 class="property-card-title">@Property.Title</h2>
+            <span class="badge property-status">@Property.Status</span>
+        </div>
+
+        <div class="property-card-price">@Property.Price.ToString("C0", CultureInfo.CurrentCulture)</div>
+        <p class="property-card-address">@Property.Address</p>
+
+        <dl class="property-card-metrics">
+            <div>
+                <dt>Dormitorios</dt>
+                <dd>@Property.BedroomCount</dd>
+            </div>
+            <div>
+                <dt>Baños</dt>
+                <dd>@Property.BathroomCount</dd>
+            </div>
+            <div>
+                <dt>m²</dt>
+                <dd>@Property.AreaSquareMeters.ToString("0.#", CultureInfo.CurrentCulture)</dd>
+            </div>
+        </dl>
+
+        <div class="page-actions property-card-actions">
+            <button type="button" class="btn btn-danger" @onclick="RequestDelete" aria-label="@($"Eliminar {Property.Title}")">
+                <Icon Name="trash-2" Css="icon icon-sm" />
+                Eliminar
+            </button>
+            <NavLink class="btn btn-secondary" href="@($"/properties/{Property.Id}/edit")" aria-label="@($"Editar {Property.Title}")">
+                <Icon Name="pencil" Css="icon icon-sm" />
+                Editar
+            </NavLink>
+            <NavLink class="btn btn-primary" href="@($"/properties/{Property.Id}")" aria-label="@($"Ver detalle de {Property.Title}")">
+                Ver
+            </NavLink>
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public PropertyListItem Property { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<PropertyListItem> OnDeleteRequested { get; set; }
+
+    private Task RequestDelete() => OnDeleteRequested.InvokeAsync(Property);
+}
